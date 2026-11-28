@@ -257,6 +257,7 @@ add_library(chronontemplate STATIC
         # the packs a template author starts from
         src/chronontemplate/entities_with_text/YouTubeSubscribe.cpp
         src/chronontemplate/web/DocumentaryReferenceStills.cpp
+        src/chronontemplate/web/DocumentEvidencePack.cpp
         src/chronontemplate/web/WebTextLayout.cpp
         src/chronontemplate/web/ArticleEvidenceReveal.cpp
         # web shots rebuild v1: port C++ dei 28 shot Python + 6 nuove recipe next
@@ -482,6 +483,11 @@ add_executable(chronontemplate_emit_web_paper_reference
         tools/web_presets/emit_web_paper_reference.cpp)
 target_link_libraries(chronontemplate_emit_web_paper_reference PRIVATE chronontemplate)
 target_compile_options(chronontemplate_emit_web_paper_reference PRIVATE -Wall -Wextra)
+
+add_executable(chronontemplate_emit_user_reference_recreations
+        tools/web_presets/emit_user_reference_recreations.cpp)
+target_link_libraries(chronontemplate_emit_user_reference_recreations PRIVATE chronontemplate)
+target_compile_options(chronontemplate_emit_user_reference_recreations PRIVATE -Wall -Wextra)
 
 # Five modern documentary looks as pure native V3 plans: multiply highlighter,
 # rack focus, split glitch, macro UI rain, kinetic whip-pan and VHS carousel.
