@@ -19,6 +19,8 @@
 #include "chronontemplate/short_phrases/ShortPhrasePack.hpp"
 #include "chronontemplate/short_phrases/WebPhrasePack.hpp"
 
+#include "../MotionCapability.hpp"
+
 #include <exception>
 #include <iostream>
 #include <set>
@@ -409,6 +411,18 @@ int main() {
         out["decor"] = json::array({decorJson(ShortPhraseDecor::StarBumper)});
         out["recipes"] = recipes;
         out["selection"] = selectionJson();
+        std::vector<json> capabilityRows;
+        capabilityRows.reserve(recipes.size());
+        for (const auto& recipe : recipes) {
+            std::vector<std::string> targets;
+            for (const auto& target : recipe.value("targets", json::array())) {
+                targets.push_back(target.get<std::string>());
+            }
+            capabilityRows.push_back(chronontemplate::catalog_capabilities::row(
+                recipe.value("id", ""), targets));
+        }
+        out["motion_capabilities"] = chronontemplate::catalog_capabilities::document(
+            capabilityRows, ids);
 
         std::cout << out.dump(2) << "\n";
         return 0;

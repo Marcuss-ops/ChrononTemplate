@@ -36,6 +36,8 @@
 #include "chronontemplate/important_phrases/ImportantPhrasePack.hpp"
 #include "chronontemplate/short_phrases/WebPhrasePack.hpp"
 
+#include "MotionCapability.hpp"
+
 #include <cstdint>
 #include <algorithm>
 #include <fstream>
@@ -866,6 +868,18 @@ int main(int argc, char** argv) {
         const json webMotions = webPhraseCatalogMotions();
         for (const auto& row : webMotions) motions.push_back(row);
         const std::set<std::string> motionIDs = validateMotions(motions);
+        std::vector<json> capabilityRows;
+        capabilityRows.reserve(motions.size());
+        for (const auto& motion : motions) {
+            std::vector<std::string> targets;
+            for (const auto& target : motion.value("targets", json::array())) {
+                targets.push_back(target.get<std::string>());
+            }
+            capabilityRows.push_back(chronontemplate::catalog_capabilities::row(
+                motion.value("id", ""), targets));
+        }
+        const json motionCapabilities = chronontemplate::catalog_capabilities::document(
+            capabilityRows, motionIDs);
         std::set<std::string> sectionIDs;
         for (const auto& section : animationSections["sections"]) {
             requireObject(section, "animation section");
@@ -925,6 +939,7 @@ int main(int argc, char** argv) {
         emitted["rgb_motion"] = rgbMotion;
         emitted["transitions"] = transitions;
         emitted["motions"] = motions;
+        emitted["motion_capabilities"] = motionCapabilities;
         emitted["overlay_presets"] = data["overlay_presets"];
         emitted["selections"] = data["selections"];
         emitted["entity_camera_tracks"] = data["entity_camera_tracks"];
