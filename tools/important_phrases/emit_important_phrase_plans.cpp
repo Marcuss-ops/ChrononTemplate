@@ -402,16 +402,16 @@ namespace {
 
 int main(int argc, char** argv) try {
     const std::string mode = argc >= 3 ? argv[2] : "";
-    if (argc < 2 || argc > 4 || (argc == 3 && mode != "--static-only" && mode != "--static-canaries") ||
+    if (argc < 2 || argc > 4 || (argc == 3 && mode != "--static-only" && mode != "--static-canaries" && mode != "--documentary-white-glow") ||
         (argc == 4 && mode != "--editorial-static" && mode != "--editorial-word-reveal" &&
          mode != "--editorial-layer-rise")) {
-        std::cerr << "usage: chronontemplate_emit_important_phrase_plans <output-directory> [--static-only|--static-canaries|--editorial-static|--editorial-word-reveal|--editorial-layer-rise <font-path>]\n";
+        std::cerr << "usage: chronontemplate_emit_important_phrase_plans <output-directory> [--static-only|--static-canaries|--documentary-white-glow|--editorial-static|--editorial-word-reveal|--editorial-layer-rise <font-path>]\n";
         return 2;
     }
     const std::filesystem::path outDir = argv[1];
     const bool staticOnly = mode == "--static-only" || mode == "--static-canaries" ||
                             mode == "--editorial-static" || mode == "--editorial-word-reveal" ||
-                            mode == "--editorial-layer-rise";
+                            mode == "--editorial-layer-rise" || mode == "--documentary-white-glow";
     std::filesystem::create_directories(outDir);
 
     const ClassicPhraseStyle style = chronontemplate::classicPhraseStyle();
@@ -473,7 +473,29 @@ int main(int argc, char** argv) try {
         emitFamily(chronontemplate::applePhraseAnimations(), "apple");
         emitFamily(chronontemplate::highlightPhraseAnimations(), "highlight");
     }
-    if (mode == "--editorial-static" || mode == "--editorial-word-reveal" ||
+    if (mode == "--documentary-white-glow") {
+        const auto documentaryStyle = chronontemplate::documentaryWhiteGlowPhraseStyle();
+        const PhraseAnimationDefinition still{
+            "documentary_white_glow_v1", "Documentary White Glow",
+            "LA VERITÀ NASCOSTA", 12,
+            {PhraseTrack{"opacity", "linear", {{0, 0.f}, {12, 1.f}}}}, {}, {}};
+        json plan = makePlan(still, documentaryStyle);
+        plan["layers"][1]["spans"] = json::array({json{
+            {"start", 0}, {"end", still.phrase.size()},
+            {"style", json{{"tracking", -3.72f}}},
+        }});
+        const std::string file = still.id + ".plan.json";
+        writeFile(outDir / file, plan.dump(2) + "\n");
+        manifest["static_styles"].push_back(json{
+            {"id", still.id}, {"title", still.title}, {"phrase", still.phrase},
+            {"font", documentaryStyle.font}, {"font_size", documentaryStyle.font_size},
+            {"fill", documentaryStyle.fill}, {"stroke_width", documentaryStyle.stroke_width},
+            {"glow_radius", documentaryStyle.glow_radius},
+            {"glow_intensity", documentaryStyle.glow_intensity},
+            {"tracking", -3.72f}, {"duration_frames", kDurationFrames},
+            {"plan", file},
+        });
+    } else if (mode == "--editorial-static" || mode == "--editorial-word-reveal" ||
         mode == "--editorial-layer-rise") {
         auto editorialStyle = chronontemplate::classicPhraseStyle();
         editorialStyle.font = argv[3];

@@ -58,6 +58,9 @@ namespace chronontemplate {
     };
 
     [[nodiscard]] ClassicPhraseStyle classicPhraseStyle();
+    /// Documentary title: Helvetica Neue Bold, white face, diffuse white halo,
+    /// no stroke and slightly closed tracking.
+    [[nodiscard]] ClassicPhraseStyle documentaryWhiteGlowPhraseStyle();
 
     // ── Motion data ─────────────────────────────────────────────────────────
     //
