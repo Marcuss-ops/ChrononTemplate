@@ -258,6 +258,9 @@ add_library(chronontemplate STATIC
         src/chronontemplate/entities_with_text/YouTubeSubscribe.cpp
         src/chronontemplate/web/DocumentaryReferenceStills.cpp
         src/chronontemplate/web/DocumentEvidencePack.cpp
+        # Documentary Evidence: six measured, native treatments (highlight,
+        # quote, extraction, selective focus, UI typewriter, social card).
+        src/chronontemplate/documentary_evidence/DocumentaryEvidence.cpp
         src/chronontemplate/web/WebTextLayout.cpp
         src/chronontemplate/web/ArticleEvidenceReveal.cpp
         # web shots rebuild v1: port C++ dei 28 shot Python + 6 nuove recipe next
@@ -506,6 +509,13 @@ target_compile_options(chronontemplate_emit_documentary_parity PRIVATE -Wall -We
 # Web shots rebuild v1: 28 shot Python portati in C++ + 6 nuove recipe next.
 # Base riusabile per tutti i prossimi render/animazioni (stessa grammatica
 # marker sweep + camera lenta, nessun Pillow/browser/screenshot).
+add_executable(chronontemplate_emit_documentary_evidence
+        tools/documentary_evidence/emit_documentary_evidence.cpp)
+target_link_libraries(chronontemplate_emit_documentary_evidence PRIVATE chronontemplate)
+target_include_directories(chronontemplate_emit_documentary_evidence PRIVATE
+        ${CHRONONTEMPLATE_NLOHMANN_JSON_DIR})
+target_compile_options(chronontemplate_emit_documentary_evidence PRIVATE -Wall -Wextra)
+
 add_executable(chronontemplate_emit_web_shots_rebuild
         tools/web_shots/emit_web_shots_rebuild.cpp)
 target_link_libraries(chronontemplate_emit_web_shots_rebuild PRIVATE chronontemplate)

@@ -108,6 +108,10 @@ map/                        ModernMapPack + MapFxPack + TacticalFillPack — sty
 camera_roll/                TitleCameraPack + SceneCameraPack — camera-only motion
 transitions/                TransitionPack — eight rapid light looks
 captions_dataviz/           CaptionsDataVizPack — PCM beat grid, beat-timed captions, bar + step-line charts
+documentary_evidence/       DocumentaryEvidence — six measured treatments: multi-line
+                            highlight, cinematic quote, extraction, selective focus,
+                            UI typewriter and social evidence card
+documentary_effects/        MagnifierLoupePack + RedactedPack + FilmLeaderPack + more
 composers/                  LayoutComposer — flex row/column/grid boards plus FLIP moves
 fast_intro/                 FastIntroPack — independent short opening composition
 date_timeline/              DateTimelinePack — classic date rail and chronology

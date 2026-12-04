@@ -1,5 +1,7 @@
 #include "chronontemplate/web/WebTextLayout.hpp"
 
+#include <chronon3d/text/text_range_geometry.hpp>
+
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -107,38 +109,15 @@ std::vector<WebTextSegment> resolveWebTextSpan(const WebTextLayout& layout,
         const std::size_t end = std::min(byteEnd, line.sourceEnd);
         if (begin >= end) continue;
 
-        struct Cluster { std::size_t start; float left; float right; };
-        std::vector<Cluster> clusters;
-        for (const auto& glyph : line.shaped.glyphs) {
-            const std::size_t local = std::min<std::size_t>(glyph.cluster, line.text.size());
-            const float left = std::min(glyph.x, glyph.x + glyph.advance_x);
-            const float right = std::max(glyph.x, glyph.x + glyph.advance_x);
-            auto found = std::find_if(clusters.begin(), clusters.end(), [local](const Cluster& c) {
-                return c.start == local;
-            });
-            if (found == clusters.end()) clusters.push_back({local, left, right});
-            else { found->left = std::min(found->left, left); found->right = std::max(found->right, right); }
-        }
-        std::sort(clusters.begin(), clusters.end(), [](const Cluster& a, const Cluster& b) {
-            return a.start < b.start;
-        });
-
-        float left = line.width, right = 0.f;
-        bool foundAny = false;
-        const auto localBegin = begin - line.sourceBegin;
-        const auto localEnd = end - line.sourceBegin;
-        for (std::size_t ci = 0; ci < clusters.size(); ++ci) {
-            const auto clusterEnd = ci + 1 < clusters.size() ? clusters[ci + 1].start : line.text.size();
-            if (clusters[ci].start < localEnd && clusterEnd > localBegin) {
-                left = std::min(left, clusters[ci].left);
-                right = std::max(right, clusters[ci].right);
-                foundAny = true;
-            }
-        }
-        if (foundAny && right > left) {
-            segments.push_back({li, line.x + left, line.top, right - left,
-                                line.ascent + line.descent, begin, end});
-        }
+        // One geometry authority: the engine primitive resolves cluster
+        // extents from the shaped run. This wrapper only translates the
+        // line-local box into canvas coordinates.
+        const auto geometry = chronon3d::resolve_text_range_geometry(
+            line.shaped, line.text, begin - line.sourceBegin, end - line.sourceBegin);
+        if (!geometry.valid || !(geometry.right > geometry.left)) continue;
+        segments.push_back({li, line.x + geometry.left, line.top,
+                            geometry.right - geometry.left,
+                            line.ascent + line.descent, begin, end});
     }
     return segments;
 }

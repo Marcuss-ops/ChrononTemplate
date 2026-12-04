@@ -194,6 +194,18 @@ if(CHRONONTEMPLATE_BUILD_TESTS)
 
     # Second generation: six plans build, fold rotation stays in radians
     # (V1 authored degrees and killed video exports), recipes differ.
+    # Documentary Evidence: the engine-level byte-range geometry plus the six
+    # measured recipes (multi-line marker, focus, extraction, typewriter,
+    # social card) and their fail-closed specs.
+    add_executable(chronontemplate_documentary_evidence_pack_test
+            tests/documentary_evidence_pack.cpp)
+    target_link_libraries(chronontemplate_documentary_evidence_pack_test PRIVATE chronontemplate)
+    target_include_directories(chronontemplate_documentary_evidence_pack_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+    add_test(NAME chronontemplate_documentary_evidence_pack_test
+            COMMAND chronontemplate_documentary_evidence_pack_test)
+    set_tests_properties(chronontemplate_documentary_evidence_pack_test PROPERTIES
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/..")
+
     add_executable(chronontemplate_web_page_v2_pack_test tests/web_page_v2_pack.cpp)
     target_link_libraries(chronontemplate_web_page_v2_pack_test PRIVATE chronontemplate)
     target_include_directories(chronontemplate_web_page_v2_pack_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
