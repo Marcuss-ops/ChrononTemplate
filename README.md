@@ -1297,18 +1297,16 @@ cmake --build build/dev-fast --target chronontemplate_emit_multi_image_styles
 ./build/dev-fast/chronontemplate_emit_multi_image_styles out/multi_image_cinematics_v1
 ```
 
-### Responsive Social Motion V1
+### Social authoring boundary
 
-### Social Media Recreator V1
-
-The static preview catalog contains 25 documentary mockup recipes across
-YouTube, Instagram, TikTok, Discord and X, emitted as native Chronon RenderPlan
-V3 layers. Every recipe has its own C++ file under `tools/social_posts/` and
-uses shared Chronon composition primitives. The catalog and preview scope are documented in
-[`docs/SOCIAL_MEDIA_RECREATOR_V1.md`](docs/SOCIAL_MEDIA_RECREATOR_V1.md).
-Chronon3D's headless C++ renderer writes PNGs to `out/social_recreator_v1/png/`.
-The implementation shares primitives and uses platform and composition
-variants; the images are fictional mockups, not platform captures.
+Standalone social-platform plans (X, Reddit, YouTube, TikTok) are authored by
+`ChrononPlugin/plugins/socials` (`social_showcase.hpp`), the single owner of
+that vocabulary; it emits `chronon.render-plan.v3` and delegates surfaces, text
+and encoding to Chronon3D. The former `tools/social_posts/` recreator catalog
+was removed to avoid a second social authoring lane (ticket 16, Parte C).
+`WebElements.hpp` and `DocumentaryEvidence.hpp` remain in-scene documentary
+elements: they compose inside a `TemplateScene` and do not author standalone
+platform plans.
 
 `tools/important_phrases/build_social_motion_pack_v1.py` creates eighteen five-second, 30 fps
 Chronon3D plans: five image-count layouts (one through five images) for each
