@@ -298,7 +298,10 @@ target_include_directories(chronontemplate PRIVATE ${CHRONONTEMPLATE_NLOHMANN_JS
 # Chronon3D installs vcpkg dependencies per preset. The template consumes the
 # sibling checkout rather than its vcpkg toolchain, so add available package
 # roots explicitly for the documented standalone build.
-find_package(blend2d CONFIG REQUIRED)
+# Blend2D is only needed by optional diagnostic vector tools; cmake/Tools.cmake
+# enables those targets when the imported package exists. The headless core,
+# tests and catalog emitters must configure and build without it.
+find_package(blend2d CONFIG QUIET)
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Tools.cmake)
 
 # Newspaper page composer (C++ port of make_newspaper_pages.py): the four

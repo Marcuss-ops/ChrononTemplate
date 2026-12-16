@@ -3,6 +3,12 @@
 # Local CMake build tree of the map-anim check (2026-11-25): compiled archives,
 # executables and CMakeFiles are regenerated from the tracked sources.
 /build-map-anim/
+
+# Compiled COFF object files and build output logs accidentally committed in
+# the root/map samples (audit 2026-12-16); never source or fixtures.
+/*.obj
+/build_*.log
+/catalog/maps/samples/*.log
 /out/
 __pycache__/
 *.py[cod]

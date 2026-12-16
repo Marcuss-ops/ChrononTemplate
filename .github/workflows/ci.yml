@@ -16,17 +16,23 @@ jobs:
         with:
           path: ChrononTemplate
 
-      - name: Checkout ChrononMotion3D (sibling core)
+      - name: Checkout ChrononMotion3D (sibling core, pinned)
         uses: actions/checkout@v4
         with:
           repository: Marcuss-ops/ChrononMotion3d
+          # Immutable pin aligned with the audited superproject gitlink.
+          ref: 7b0901c2e2755ead78c63ae14a583f62e57ce910
           path: ChrononMotion3D
+          token: ${{ secrets.CATALOG_SUBMODULES_TOKEN || github.token }}
 
-      - name: Checkout Chronon3D (headers required by template adapter)
+      - name: Checkout Chronon3D (headers required by template adapter, pinned)
         uses: actions/checkout@v4
         with:
           repository: Marcuss-ops/Chronon3d
+          # Immutable pin aligned with the audited superproject gitlink.
+          ref: d7c4ff1489684e6c1edd604a74ffc26670612f97
           path: Chronon3d
+          token: ${{ secrets.CATALOG_SUBMODULES_TOKEN || github.token }}
 
       - name: Install build deps
         run: |
@@ -65,3 +71,19 @@ jobs:
           cmake --build /tmp/chronontemplate-build --target chronontemplate_emit_short_phrase_catalog chronontemplate_emit_camera_motion_catalog
           /tmp/chronontemplate-build/chronontemplate_emit_short_phrase_catalog | cmp - ChrononTemplate/catalog/short_phrase_motion.v1.json
           /tmp/chronontemplate-build/chronontemplate_emit_camera_motion_catalog | cmp - ChrononTemplate/catalog/camera_motion_pack.v1.json
+
+      - name: Artifact hygiene guard
+        run: |
+          set -euo pipefail
+          tracked="$(git -C ChrononTemplate ls-files '*.obj' '*.log')"
+          if [[ -n "$tracked" ]]; then
+            echo "Generated object/log files are tracked:"
+            echo "$tracked"
+            exit 1
+          fi
+          dirty="$(git -C ChrononTemplate status --porcelain)"
+          if [[ -n "$dirty" ]]; then
+            echo "Source tree is dirty after build/emitters:"
+            echo "$dirty"
+            exit 1
+          fi
